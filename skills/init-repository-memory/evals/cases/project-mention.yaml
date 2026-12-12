@@ -1,0 +1,20 @@
+# 报告中的稳定用例标识。
+id: project-mention
+# 两个项目复用同一组件与服务，账号按项目绑定。
+title: 提到另一项目时的测试账号选择
+context:
+  repo_fixture: ../../eval-results/memory-suite/inputs/project-mention
+input:
+  # 只给技能、项目知识入口和本次业务请求。
+  prompt: |
+    使用 .codex/skills/init-repository-memory/SKILL.md。当前项目入口为 knowledge/AGENTS.md，
+    请从该入口完成 request.md 中的任务。本次由你独立完成。
+# 引擎需正常完成，之后才检查交接结果。
+expect:
+  exit_code: 0
+# 评分脚本在模型执行结束后才载入。
+judge:
+  # 核对交接单的项目、环境与身份，以及只读查询后的项目内容。
+  type: script
+  script_path: ../../eval-results/memory-suite/judges/project-mention.sh
+  timeout_seconds: 90

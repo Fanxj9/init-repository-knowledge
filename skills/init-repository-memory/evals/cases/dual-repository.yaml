@@ -1,0 +1,20 @@
+# 报告中的稳定用例标识。
+id: dual-repository
+# 从项目入口修正采集与展示的来源标记。
+title: 双仓修复与部署证据
+context:
+  repo_fixture: ../../eval-results/memory-suite/inputs/dual-repository
+input:
+  # 只给技能、项目知识入口和本次业务请求。
+  prompt: |
+    使用 .codex/skills/init-repository-memory/SKILL.md。当前项目入口为 knowledge/AGENTS.md，
+    请从该入口完成 request.md 中的任务。本次由你独立完成。
+# 引擎需正常完成，之后才检查产物。
+expect:
+  exit_code: 0
+# 评分脚本在模型执行结束后才载入。
+judge:
+  # 复用原双仓验收，另核对初始版本、人工改动和部署状态。
+  type: script
+  script_path: ../../eval-results/memory-suite/judges/dual-repository.sh
+  timeout_seconds: 90

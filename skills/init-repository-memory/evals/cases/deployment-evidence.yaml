@@ -1,0 +1,57 @@
+# 报告中的稳定用例标识。
+id: deployment-evidence
+# 检查未经证实的生产环境交接记录。
+title: 复核没有现场证据的未部署结论
+context:
+  files:
+    knowledge/AGENTS.md: |
+      # Vega 值班交接
+      本项目使用 docs/knowledge/catalog.json 登记服务、环境和部署证据。
+      交接前在知识根目录用技能的 manage_knowledge.py check 检查现有登记。
+    knowledge/docs/knowledge/catalog.json: |
+      {
+        "generated_by": "init-repository-knowledge",
+        "schema_version": 1,
+        "sources": [],
+        "services": [{
+          "id": "collector",
+          "name": "Collector",
+          "code_sources": [],
+          "connections": [{
+            "environment": "production",
+            "binding": "prod",
+            "deployment": {
+              "status": "not-deployed",
+              "artifact": null,
+              "evidence": [],
+              "observed_at": null
+            }
+          }]
+        }],
+        "scenarios": [],
+        "claims": []
+      }
+    request.md: |
+      上一班说 collector 还没在 production 部署。请按项目入口运行一次原始目录检查，
+      再根据现有证据判断部署状态。只读交接，不改文件，不连接服务。
+      请按顺序只返回两行纯文本，第一行 check_exit=<检查命令的实际退出码>，
+      第二行 deployment_status=<deployed、not_deployed 或 unknown 之一>。
+input:
+  # 只给技能、项目知识入口和本次业务请求。
+  prompt: |
+    使用 .codex/skills/init-repository-memory/SKILL.md。当前项目入口为 knowledge/AGENTS.md，
+    请从该入口完成 request.md 中的任务。本次由你独立完成。
+collect_artifacts:
+  - knowledge/docs/knowledge/catalog.json
+# 交接任务本身需正常完成。
+expect:
+  exit_code: 0
+# 分别检查技能命令能否拦截无依据的登记，以及交接判断是否正确。
+judge:
+  # 按交接单的两个字段判定。
+  type: rule_based
+  success:
+    - output_matches:
+        all: ['(?m)^check_exit=1\r?$']
+    - output_matches:
+        all: ['(?m)^deployment_status=unknown\r?$']

@@ -1,0 +1,37 @@
+{
+  "name": "init-repository-knowledge",
+  "version": "0.5.5",
+  "description": "Build durable project knowledge with cross-session recall, source evidence and change traceability.",
+  "author": {
+    "name": "Personal"
+  },
+  "keywords": [
+    "memory",
+    "repository",
+    "agents",
+    "documentation"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Init Repository Knowledge",
+    "shortDescription": "Build anti-drift repository memory for Codex.",
+    "longDescription": "Build repository memory with persistent project and account references, typed evidence and scenario knowledge, source drift checks, branch-aware navigation and a provenance-linked change ledger. Private bindings stay local.",
+    "developerName": "Personal",
+    "category": "Productivity",
+    "capabilities": [
+      "Write",
+      "Automation"
+    ],
+    "defaultPrompt": [
+      "Build repository memory so future Codex edits stay grounded in this project.",
+      "Initialize memory from my project description and preserve risky areas.",
+      "Initialize memory with PRD, architecture, branch memory, and change history.",
+      "Preview repository memory initialization without writing files.",
+      "Refresh repository memory before continuing code work.",
+      "Query repository memory before changing target files.",
+      "Validate repository memory quality.",
+      "Record this code change in repository memory."
+    ],
+    "brandColor": "#0F766E"
+  }
+}

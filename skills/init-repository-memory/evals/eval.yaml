@@ -1,0 +1,36 @@
+# skill-up 使用的评测配置格式。
+schema_version: v1alpha1
+
+environment:
+  # 每个用例在本机独立的临时工作区执行。
+  type: none
+
+skills:
+  - source: local_path
+    path: .
+    include: [SKILL.md, "references/*.md", "scripts/*.py", "scripts/*.ps1"]
+
+engine:
+  # 使用已配置的本机 Codex，比较版本时通过命令行固定模型。
+  name: codex
+
+cases:
+  # 前两例由 tests/skill_up_memory.py prepare 准备，部署反例自带合成目录。
+  files:
+    - evals/cases/dual-repository.yaml
+    - evals/cases/project-mention.yaml
+    - evals/cases/deployment-evidence.yaml
+  parallelism: 1
+  defaults:
+    timeout_seconds: 1200
+    collect_artifacts:
+      - "knowledge/docs/changes/**/*.md"
+      - "knowledge/docs/evidence/baseline.json"
+      - "collector/**/*.py"
+      - "query-service/**/*.py"
+      - "*/operator-notes.txt"
+
+report:
+  # 保留可比较的原始结果和可直接阅读的报告。
+  formats: [json, html]
+  artifacts: [transcript]

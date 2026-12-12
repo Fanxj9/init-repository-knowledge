@@ -1,0 +1,17 @@
+.idea/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+pytest-cache-files-*/
+test-workspace/
+.agents/
+.repository-memory-local/
+.init-repository-knowledge-backups/
+.env*
+*.pem
+*.key
+*.p12
+*.pfx
+.repository-memory.lock
+.skill-up/
+eval-results/
