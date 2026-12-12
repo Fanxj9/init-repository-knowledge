@@ -1,28 +1,51 @@
 <div align="center">
 
-# Init Repository Knowledge
+# Init Repository Memory
 
-**Turn a repository into evidence-backed memory for Codex.**
+**Codex plugin · Version [0.5.5](.codex-plugin/plugin.json)**
 
-[中文说明](README.zh.md) · [Install Guide](CODEX_PLUGIN_INSTALL.md) · [Update & Uninstall](CODEX_PLUGIN_UPDATE_UNINSTALL.md)
+[中文说明](README.zh.md) · [Install](CODEX_PLUGIN_INSTALL.md) · [Update & uninstall](CODEX_PLUGIN_UPDATE_UNINSTALL.md) · [Validation history](tests/VALIDATION.md)
 
 </div>
 
-`init-repository-knowledge` is a Codex plugin for projects that will be revisited by agents. It creates durable, repository-owned memory before the next edit session begins, so later code changes are grounded in project facts instead of drift or hallucinated assumptions: a compact `AGENTS.md` with memory workflow rules, structured knowledge docs, generated repository maps, and a change ledger.
+The `init-repository-memory` skill helps Codex resume work across sessions. It links project requirements, source revisions, evidence and change records through the project's `AGENTS.md`. One project can refer to multiple Git repositories.
 
-The outcome is simple: future agents spend less time rediscovering the repository and more time making correct changes.
+## Quick start
 
-## 0.5.5 Evidence for deployment status
+Clone the source repository and follow the [installation guide](CODEX_PLUGIN_INSTALL.md) to export a reviewed commit and install the **Init Repository Knowledge** plugin. Its marketplace ID is `init-repository-knowledge`.
 
-The catalog checker and memory query now require runtime evidence from the target environment for `not-deployed`. When a previous handoff lacks that evidence, report `unknown`. During authorized maintenance, preserve the previous assertion in the change record before correcting the catalog. [Evidence model](skills/init-repository-memory/references/evidence-model.md)
+```bash
+git clone https://github.com/Fanxj9/init-repository-memory.git
+cd init-repository-memory
+```
 
-## 0.5.4 Account recall in JSON pipelines
+Open a new Codex conversation in **the project you want to document**. Invoke the skill by its name.
 
-`recall_account.py` writes one account object to stdout on success. The identity reminder goes to stderr, so PowerShell and Python can parse the full output directly. The local Codex evaluation covers cross-repository evidence and account selection when another project is mentioned. [Evaluation guide](skills/init-repository-memory/evals/README.md)
+```text
+$init-repository-memory Initialize memory for this project. Preserve existing docs and record how to run the tests.
+```
 
-## 0.5.3: Privacy boundaries and clean release exports
+Start with `AGENTS.md` and the generated `docs/README.md`. If the project already has its own `docs/`, open `docs/repository-memory/README.md` instead.
 
-Package scripts are indexed by name without copying their bodies. Credential checks cover guidance, generated docs, change records and catalogs; private bindings and historical backups are protected before writing. Install from a reviewed commit export so Git metadata, IDE files and ignored caches do not enter the plugin cache. See [public release checks](PUBLIC_RELEASE.md) and [runtime privacy boundaries](skills/init-repository-memory/references/privacy-boundaries.md). These bounded checks do not replace review of confidential business content or host data controls.
+## Deployment evidence in 0.5.5
+
+Both `manage_knowledge.py check` and `query_repository_memory.py` validate the evidence behind a deployment record. If you only have source commits, simulated tests or observations from another environment, report the target deployment as `unknown`.
+
+| Status | Evidence required |
+| --- | --- |
+| `observed` | Runtime evidence from the target environment, the deployed artifact and the observation time |
+| `not-deployed` | Runtime evidence confirming absence in the target environment |
+| `unknown` | Use when the available evidence cannot establish either conclusion |
+
+Both commands exit with code `1` for an unsupported `not-deployed` record and leave the file intact. During authorized maintenance, record the previous assertion in the change ledger before correcting it to `unknown`. [Evidence model](skills/init-repository-memory/references/evidence-model.md)
+
+<details>
+<summary>Previous plugin changes</summary>
+
+- **0.5.4** — `recall_account.py` writes one JSON object to stdout on success and sends its identity reminder to stderr. PowerShell and Python can parse stdout directly. [Account recall](skills/init-repository-memory/references/persistent-context.md)
+- **0.5.3** — The command index records package script names. Credential checks cover guidance, generated docs, change records and catalogs. Reviewed exports keep Git metadata, IDE files and ignored caches out of the installed plugin. [Release checks](PUBLIC_RELEASE.md) · [Privacy boundaries](skills/init-repository-memory/references/privacy-boundaries.md)
+
+</details>
 
 ## Complete cross-repository work from one project entrypoint
 
@@ -38,7 +61,7 @@ For a business task spanning several repositories, resolve components from proje
 - [Research: OpenAI, Anthropic and code-knowledge tools](skills/init-repository-memory/references/solution-research.md)
 - [Whole-project evidence coverage](skills/init-repository-memory/references/project-evidence-checklist.md)
 
-The core uses Python's standard library and Markdown/JSON. It does not install a vector or graph database. Native Codex memories remain independent. Enable the optional catalog with `manage_knowledge.py --root <project-root> init` only when the project needs a new evidence layout; preserve existing registries and manual content. Project-local reuse needs its own entrypoint, not global registration. Follow the persistent-context guide only when optional cross-project navigation is needed. Installation alone does not ingest every project or credential.
+The core uses the Python standard library, Markdown and JSON. Reuse the project's existing evidence registry and manual edits. For a project that needs a new registry, `manage_knowledge.py --root <project-root> init` creates the optional `knowledge/catalog.json` under the memory directory. Store private connection details and credential references locally in `.repository-memory-local/bindings.json`.
 
 ## Why Teams Use It
 
@@ -46,7 +69,7 @@ The core uses Python's standard library and Markdown/JSON. It does not install a
 | --- | --- |
 | Each new session re-discovers entrypoints, commands, and risky modules | Repository memory points agents to the right places first |
 | Historical docs exist, but are hard to connect to current code | Generated maps connect code structure, docs, tests, config, and change history |
-| Important edits are hard to trace later | `docs/changes/` records what changed, when, and in which area |
+| Important edits are hard to trace later | `<memory-docs-dir>/changes/` records what changed, when, and in which area |
 | `AGENTS.md` grows into a noisy checklist | `AGENTS.md` stays short and hands off deeper context to structured docs |
 
 ## Best Fit
@@ -58,13 +81,14 @@ The core uses Python's standard library and Markdown/JSON. It does not install a
 
 ## What You Get
 
-By default, memory docs live under `docs/`. If the target project already has a non-generated `docs/` directory, the plugin writes memory docs to `docs/repository-memory/` unless overwrite is explicitly requested.
+The standard profile creates these main entrypoints under the selected memory directory.
 
 ```text
 AGENTS.md
 <memory-docs-dir>/
   README.md
   ARCHITECTURE.md
+  MAINTENANCE.md
   generated/
     repository-map.md
     repository-understanding.md
@@ -75,6 +99,8 @@ AGENTS.md
   changes/
     INDEX.md
     CURRENT.md
+    by-area/
+      README.md
     by-branch/
       README.md
   branches/
@@ -87,7 +113,7 @@ AGENTS.md
 
 Highlights:
 
-- `AGENTS.md` stays compact and points future agents to the right operating context.
+- `MAINTENANCE.md` explains how to keep source evidence and project knowledge current.
 - `repository-map.md` surfaces repository memory, historical docs, and project signals.
 - `repository-understanding.md` turns raw scan signals into a project-purpose, evidence, boundary, command, and risk summary for later agent review.
 - `understanding-tasks.md` and `understanding-tasks.json` list the files agents must read before replacing generated guesses with supported facts.
@@ -97,26 +123,6 @@ Highlights:
 - `branches/` keeps branch-specific memory profiles; query and record scripts use the current Git branch, or `unversioned` when Git is unavailable.
 - `changes/` keeps a repository-owned edit ledger instead of relying on session memory alone.
 - `AGENTS.md` carries the later-session rules: read indexed memory before editing, update matching memory docs during behavior changes, and record code changes after editing.
-
-## Start In One Step
-
-After installing the plugin in Codex, run:
-
-```text
-$init-repository-memory Initialize memory for this project.
-```
-
-After the run, check these first:
-
-- `AGENTS.md`
-- `<memory-docs-dir>/generated/repository-understanding.md`
-- `<memory-docs-dir>/generated/understanding-tasks.md`
-- `<memory-docs-dir>/generated/code-understanding.md`
-- `<memory-docs-dir>/generated/memory-index.json`
-- `<memory-docs-dir>/product-specs/PRD.md`
-- `<memory-docs-dir>/branches/INDEX.md`
-
-Use existing context and repository evidence first. Ask only when a missing fact materially changes scope or safety. Historical docs are preserved through the default alias directory.
 
 ## How Initialization Works
 
@@ -165,22 +171,24 @@ When overwrite is selected, the old `docs/` directory is copied to `.init-reposi
 <details>
 <summary>Direct Python and PowerShell usage</summary>
 
+Run these commands from the plugin source checkout. Replace `../my-project` with the target project's path. The initializer prepares the files and reading queue. Codex then reviews the evidence and completes the project-specific sections.
+
 Python:
 
 ```bash
-python skills/init-repository-memory/scripts/init_memory_repository.py --root .
+python -B -X utf8 skills/init-repository-memory/scripts/init_memory_repository.py --root ../my-project
 ```
 
 PowerShell:
 
 ```powershell
-pwsh -NoProfile -ExecutionPolicy Bypass -File skills/init-repository-memory/scripts/init_memory_repository.ps1 -Root .
+pwsh -NoProfile -ExecutionPolicy Bypass -File skills/init-repository-memory/scripts/init_memory_repository.ps1 -Root ../my-project
 ```
 
 Preview without writing:
 
 ```bash
-python skills/init-repository-memory/scripts/init_memory_repository.py --root . --dry-run
+python -B -X utf8 skills/init-repository-memory/scripts/init_memory_repository.py --root ../my-project --dry-run
 ```
 
 Shared options:
@@ -203,18 +211,18 @@ Plugin calls give the user's description to the skill. The skill passes that tex
 Examples:
 
 ```bash
-python skills/init-repository-memory/scripts/init_memory_repository.py --root . --user-request "Legacy billing system; preserve invoice behavior and document risky payment flows."
+python -B -X utf8 skills/init-repository-memory/scripts/init_memory_repository.py --root ../my-project --user-request "Preserve invoice behavior and document payment flows."
 ```
 
 ```bash
-python skills/init-repository-memory/scripts/init_memory_repository.py --root . --user-request-file memory-goal.md
+python -B -X utf8 skills/init-repository-memory/scripts/init_memory_repository.py --root ../my-project --user-request-file memory-goal.md
 ```
 
 ```bash
-python skills/init-repository-memory/scripts/init_memory_repository.py --root . --docs-mode overwrite
+python -B -X utf8 skills/init-repository-memory/scripts/init_memory_repository.py --root ../my-project --profile minimal --dry-run
 ```
 
-After initialization, later edit sessions follow the generated `AGENTS.md` block: read `memory-index.json` and recent change records before editing, then update `docs/changes/` and matching memory docs after changes.
+For subsequent edits, follow the generated `AGENTS.md`. Read `generated/memory-index.json` and recent changes first, then update the relevant documents and `changes/` under the selected memory directory.
 
 </details>
 
@@ -225,6 +233,10 @@ After initialization, later edit sessions follow the generated `AGENTS.md` block
 - The generated `AGENTS.md` block is the runtime entrypoint for later sessions; it points agents to the required memory docs and change-record files.
 
 ## Development Verification
+
+Version **0.5.5** passed 94 unit tests, all 3 Codex scenarios and 7 deployment checks on synthetic inputs. The scenarios cover a two-repository change that preserves manual edits and records both revisions, account selection when another project is mentioned, and a handoff with missing deployment evidence. [Validation history](tests/VALIDATION.md)
+
+The optional model evaluations require Python 3.11+, Git, an authenticated Codex CLI and `skill-up`. On Windows they use Git Bash. [Run the evaluations](skills/init-repository-memory/evals/README.md)
 
 <details>
 <summary>Run the repository tests</summary>
@@ -238,7 +250,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tests\run_unittest_clean.ps1
 Direct unittest:
 
 ```bash
-python -B -m unittest discover -s tests
+python -B -X utf8 -m unittest discover -s tests
 ```
 
 </details>

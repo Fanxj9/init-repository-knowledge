@@ -1,28 +1,51 @@
 <div align="center">
 
-# Init Repository Knowledge
+# Init Repository Memory
 
-**把仓库变成 Codex 可先读取的事实记忆。**
+**Codex 插件 · 当前版本 [0.5.5](.codex-plugin/plugin.json)**
 
-[English](README.md) · [安装说明](CODEX_PLUGIN_INSTALL.md) · [更新与卸载](CODEX_PLUGIN_UPDATE_UNINSTALL.md)
+[English](README.md) · [安装说明](CODEX_PLUGIN_INSTALL.md) · [更新与卸载](CODEX_PLUGIN_UPDATE_UNINSTALL.md) · [验证记录](tests/VALIDATION.md)
 
 </div>
 
-`init-repository-knowledge` 是一个面向重复使用场景的 Codex 插件。它会在下一次 agent 改代码前，先为仓库建立一套可长期维护的项目记忆，让后续修改基于项目事实，而不是偏离需求或生成幻觉假设：带记忆工作流规则的精简 `AGENTS.md`、结构化知识文档、自动生成的仓库地图和修改记录。
+`init-repository-memory` 技能让 Codex 在新会话中接着上次的工作继续。它通过项目的 `AGENTS.md` 串联需求、源码版本、验证依据和变更记录。一个项目可以关联多个 Git 仓库。
 
-结果很直接：后续会话不再反复猜入口、命令和风险区，而是先基于仓库事实开始工作。
+## 快速开始
 
-## 0.5.5 部署状态的证据校验
+克隆源码仓库后，按[安装说明](CODEX_PLUGIN_INSTALL.md)从已审查的提交导出并安装 **Init Repository Knowledge** 插件。插件市场中的标识为 `init-repository-knowledge`。
 
-目录检查和记忆查询现在要求 `not-deployed` 引用目标环境的运行证据。旧交接记录缺少依据时，部署状态按 `unknown` 报告。获得维护授权后，先在变更记录中保留原结论，再修正登记。[证据模型](skills/init-repository-memory/references/evidence-model.md)
+```bash
+git clone https://github.com/Fanxj9/init-repository-memory.git
+cd init-repository-memory
+```
 
-## 0.5.4 账号召回的 JSON 输出
+在**需要建立记忆的项目目录**中打开新的 Codex 会话，按技能名调用。
 
-`recall_account.py` 成功时向标准输出写入一个账号对象，身份提示写入标准错误。PowerShell 和 Python 均可直接解析完整输出。本机 Codex 评测覆盖双仓证据维护，以及提到其他项目时的测试账号选择。[评测说明](skills/init-repository-memory/evals/README.md)
+```text
+$init-repository-memory 为当前项目初始化记忆，保留已有文档，记录如何运行测试。
+```
 
-## 0.5.3：隐私边界与干净发布包
+完成后先查看 `AGENTS.md` 和生成的 `docs/README.md`。如果项目已经有自己的 `docs/`，记忆入口默认在 `docs/repository-memory/README.md`。
 
-命令索引只保留脚本名称，不再复制命令正文；凭据检查覆盖请求、生成文档、变更记录和 catalog，本地绑定与历史备份在写入前受忽略规则保护。安装改为从已审阅提交导出的干净包，避免把 Git 配置、IDE 文件和忽略缓存复制进插件缓存。见[公开发布检查](PUBLIC_RELEASE.md)和[运行时隐私边界](skills/init-repository-memory/references/privacy-boundaries.md)。这些检查不能替代业务保密审查或宿主的数据控制。
+## 0.5.5 的部署证据校验
+
+`manage_knowledge.py check` 和 `query_repository_memory.py` 都会核对部署记录的依据。只有本地提交、模拟测试或其他环境的运行记录时，目标环境的部署状态应为 `unknown`。
+
+| 状态 | 所需依据 |
+| --- | --- |
+| `observed` | 目标环境的运行证据、已部署的制品及观测时间 |
+| `not-deployed` | 能确认目标环境中未部署该服务的运行证据 |
+| `unknown` | 现有证据不足以确认上述任一结论时使用 |
+
+遇到依据不足的 `not-deployed` 记录，两个命令均以退出码 `1` 报错，保留原始文件。获得维护授权后，先在变更记录中保留原结论，再把登记修正为 `unknown`。[证据模型](skills/init-repository-memory/references/evidence-model.md)
+
+<details>
+<summary>插件历史版本</summary>
+
+- **0.5.4** — `recall_account.py` 成功时向标准输出写入一个 JSON 对象，身份提示写入标准错误，PowerShell 和 Python 均可直接解析标准输出。[账号召回](skills/init-repository-memory/references/persistent-context.md)
+- **0.5.3** — 命令索引只保留脚本名称，凭据检查覆盖请求、生成文档、变更记录和知识目录。从已审查的提交导出安装包，避免把 Git 配置、IDE 文件和忽略缓存复制进插件缓存。[公开发布检查](PUBLIC_RELEASE.md) · [隐私边界](skills/init-repository-memory/references/privacy-boundaries.md)
+
+</details>
 
 ## 从一个项目入口完成跨仓工作
 
@@ -38,7 +61,7 @@
 - [OpenAI、Anthropic 与代码知识库方案调研](skills/init-repository-memory/references/solution-research.md)
 - [覆盖完整项目要求的调查清单](skills/init-repository-memory/references/project-evidence-checklist.md)
 
-使用标准库 Python 和 Markdown/JSON，不强制引入图数据库或向量库。Codex 原生 memories 保持独立。需要新建证据结构时用 `manage_knowledge.py --root <project-root> init`，已有登记和人工内容优先复用。项目内跨会话复用依靠自身入口，不要求全局登记；只有跨项目定位需要时才配置可选导航。安装插件不等于全部项目和账号都已录入。
+核心功能使用 Python 标准库、Markdown 和 JSON。优先沿用项目已有的证据登记和人工编辑。需要新建登记时，用 `manage_knowledge.py --root <project-root> init` 在记忆目录下创建可选的 `knowledge/catalog.json`。私有连接信息和凭据引用保存在本地 `.repository-memory-local/bindings.json`。
 
 新增校验覆盖来源漂移、运行证据与源码分离、局部真实/模拟数据、账号环境/用途与失效、重复写入、路径逃逸、忽略文件和新进程复用。脚本不解析凭据引用、不登录服务器或自动部署；读取的原始资料仍可能含敏感内容，需按任务最小化加载。公开插件仅包含通用机制与合成测试材料。
 
@@ -48,7 +71,7 @@
 | --- | --- |
 | 每次新会话都要重新找入口、命令和高风险模块 | 仓库记忆先把 agent 引到正确位置 |
 | 历史文档存在，但和当前代码难以关联 | 生成地图把代码结构、文档、测试、配置和修改历史连起来 |
-| 后续很难回看关键改动发生过什么 | `docs/changes/` 记录改动时间、区域和上下文 |
+| 后续很难回看关键改动发生过什么 | `<memory-docs-dir>/changes/` 记录改动时间、区域和上下文 |
 | `AGENTS.md` 容易越写越长、越写越杂 | `AGENTS.md` 保持精简，深入信息交给结构化文档承载 |
 
 ## 适合哪些项目
@@ -60,13 +83,14 @@
 
 ## 初始化后会得到什么
 
-默认情况下，记忆文档写入 `docs/`。如果目标项目已经存在非本插件生成的 `docs/` 目录，则默认改写入 `docs/repository-memory/`，只有明确要求覆盖时才会替换 `docs/`。
+标准模式会在选定的记忆目录下创建以下主要入口。
 
 ```text
 AGENTS.md
 <memory-docs-dir>/
   README.md
   ARCHITECTURE.md
+  MAINTENANCE.md
   generated/
     repository-map.md
     repository-understanding.md
@@ -77,6 +101,8 @@ AGENTS.md
   changes/
     INDEX.md
     CURRENT.md
+    by-area/
+      README.md
     by-branch/
       README.md
   branches/
@@ -89,7 +115,7 @@ AGENTS.md
 
 重点产物：
 
-- `AGENTS.md`：保持精简，把后续 agent 引到正确的工作上下文。
+- `MAINTENANCE.md` 说明如何核验来源并维护项目知识。
 - `repository-map.md`：把记忆文档、历史 docs 和项目线索串起来。
 - `repository-understanding.md`：把原始扫描信号整理成项目目标、证据、边界、命令和风险摘要，供后续 agent 审阅。
 - `understanding-tasks.md` 和 `understanding-tasks.json`：列出 agent 在替换生成猜测前必须阅读的证据文件。
@@ -99,26 +125,6 @@ AGENTS.md
 - `branches/`：保存分支级记忆；查询与记录脚本会读取当前 Git 分支，没有 Git 时使用 `unversioned`。
 - `changes/`：让仓库自己保存改动账本，而不是依赖单次会话记忆。
 - `AGENTS.md`：承载后续会话规则，包括改代码前读取索引记忆、行为变化时更新对应记忆文档、改完后记录代码变更。
-
-## 一步开始
-
-在 Codex 中安装插件后运行：
-
-```text
-$init-repository-memory 为当前项目初始化记忆仓库。
-```
-
-运行完成后，按任务读取这些入口：
-
-- `AGENTS.md`
-- `<memory-docs-dir>/generated/repository-understanding.md`
-- `<memory-docs-dir>/generated/understanding-tasks.md`
-- `<memory-docs-dir>/generated/code-understanding.md`
-- `<memory-docs-dir>/generated/memory-index.json`
-- `<memory-docs-dir>/product-specs/PRD.md`
-- `<memory-docs-dir>/branches/INDEX.md`
-
-已有记录和仓库证据能够回答的问题直接调查；只有会改变任务范围或带来真实风险的缺口才补问。历史 `docs/` 默认保留并使用别名目录。
 
 ## 初始化流程
 
@@ -167,22 +173,24 @@ Python 3.9+ 是主要运行时。PowerShell 入口只是参数转发包装器，
 <details>
 <summary>直接使用 Python 或 PowerShell</summary>
 
+从插件源码仓库运行以下命令，将 `../my-project` 换成目标项目路径。初始化脚本生成文件和阅读清单，随后由 Codex 阅读证据，补全项目相关内容。
+
 Python：
 
 ```bash
-python skills/init-repository-memory/scripts/init_memory_repository.py --root .
+python -B -X utf8 skills/init-repository-memory/scripts/init_memory_repository.py --root ../my-project
 ```
 
 PowerShell：
 
 ```powershell
-pwsh -NoProfile -ExecutionPolicy Bypass -File skills/init-repository-memory/scripts/init_memory_repository.ps1 -Root .
+pwsh -NoProfile -ExecutionPolicy Bypass -File skills/init-repository-memory/scripts/init_memory_repository.ps1 -Root ../my-project
 ```
 
 只预览不写文件：
 
 ```bash
-python skills/init-repository-memory/scripts/init_memory_repository.py --root . --dry-run
+python -B -X utf8 skills/init-repository-memory/scripts/init_memory_repository.py --root ../my-project --dry-run
 ```
 
 公共参数：
@@ -205,18 +213,18 @@ python skills/init-repository-memory/scripts/init_memory_repository.py --root . 
 常用示例：
 
 ```bash
-python skills/init-repository-memory/scripts/init_memory_repository.py --root . --user-request "老计费系统；保留发票行为，并记录高风险支付流程。"
+python -B -X utf8 skills/init-repository-memory/scripts/init_memory_repository.py --root ../my-project --user-request "保留发票行为，记录支付流程。"
 ```
 
 ```bash
-python skills/init-repository-memory/scripts/init_memory_repository.py --root . --user-request-file memory-goal.md
+python -B -X utf8 skills/init-repository-memory/scripts/init_memory_repository.py --root ../my-project --user-request-file memory-goal.md
 ```
 
 ```bash
-python skills/init-repository-memory/scripts/init_memory_repository.py --root . --docs-mode overwrite
+python -B -X utf8 skills/init-repository-memory/scripts/init_memory_repository.py --root ../my-project --profile minimal --dry-run
 ```
 
-初始化后，后续修改代码时按生成的 `AGENTS.md` 规则执行：改前读取 `memory-index.json` 和近期变更记录，改后更新 `docs/changes/` 和对应记忆文档。
+后续修改代码时遵循生成的 `AGENTS.md`。改前先读 `generated/memory-index.json` 和近期变更记录，改后更新所选记忆目录下的 `changes/` 和对应文档。
 
 </details>
 
@@ -227,6 +235,10 @@ python skills/init-repository-memory/scripts/init_memory_repository.py --root . 
 - 生成的 `AGENTS.md` 规则块是后续会话入口；它会指向必须阅读的记忆文档和变更记录文件。
 
 ## 开发验证
+
+**0.5.5** 通过了 94 项单元测试、3 个 Codex 行为用例和 7 组部署检查。三个用例在合成项目中分别验证双仓改动时保留人工编辑并记录两个源码版本、提到其他项目时仍选用当前项目账号，以及缺少部署证据时在交接记录中标明状态未知。[验证记录](tests/VALIDATION.md)
+
+可选的模型评测需要 Python 3.11+、Git、已配置认证的 Codex CLI 和 `skill-up`，Windows 上使用 Git Bash。[复测说明](skills/init-repository-memory/evals/README.md)
 
 <details>
 <summary>运行仓库测试</summary>
@@ -240,7 +252,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tests\run_unittest_clean.ps1
 直接运行 unittest：
 
 ```bash
-python -B -m unittest discover -s tests
+python -B -X utf8 -m unittest discover -s tests
 ```
 
 </details>
