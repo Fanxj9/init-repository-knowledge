@@ -1,6 +1,6 @@
 <div align="center">
 
-# Init Repository Memory
+# Init Repository Knowledge
 
 **Codex plugin · Version [0.5.5](.codex-plugin/plugin.json)**
 
@@ -15,8 +15,8 @@ The `init-repository-memory` skill helps Codex resume work across sessions. It l
 Clone the source repository and follow the [installation guide](CODEX_PLUGIN_INSTALL.md) to export a reviewed commit and install the **Init Repository Knowledge** plugin. Its marketplace ID is `init-repository-knowledge`.
 
 ```bash
-git clone https://github.com/Fanxj9/init-repository-memory.git
-cd init-repository-memory
+git clone https://github.com/Fanxj9/init-repository-knowledge.git
+cd init-repository-knowledge
 ```
 
 Open a new Codex conversation in **the project you want to document**. Invoke the skill by its name.

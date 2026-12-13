@@ -1,6 +1,6 @@
 <div align="center">
 
-# Init Repository Memory
+# Init Repository Knowledge
 
 **Codex 插件 · 当前版本 [0.5.5](.codex-plugin/plugin.json)**
 
@@ -15,8 +15,8 @@
 克隆源码仓库后，按[安装说明](CODEX_PLUGIN_INSTALL.md)从已审查的提交导出并安装 **Init Repository Knowledge** 插件。插件市场中的标识为 `init-repository-knowledge`。
 
 ```bash
-git clone https://github.com/Fanxj9/init-repository-memory.git
-cd init-repository-memory
+git clone https://github.com/Fanxj9/init-repository-knowledge.git
+cd init-repository-knowledge
 ```
 
 在**需要建立记忆的项目目录**中打开新的 Codex 会话，按技能名调用。
